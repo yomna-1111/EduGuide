@@ -1,0 +1,876 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EduGuide – Your Learning Journey</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Fraunces:ital,wght@0,600;1,400&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;}
+:root{
+  --teal:#2A9D8F;--teal-d:#1e7a6e;--teal-l:#e0f5f2;--teal-ll:#f2faf9;
+  --peach:#F4A261;--peach-l:#fff3e8;--peach-d:#c97c3a;
+  --navy:#1a2535;--slate:#2d3e50;--gray:#6b7a8d;--light:#f7f5f0;
+  --white:#fff;--border:#e8e3da;
+  --green:#22c55e;--gold:#f59e0b;--red:#ef4444;
+  --r:18px;--rs:10px;
+  --shadow:0 4px 20px rgba(0,0,0,0.06);--shadow-lg:0 16px 48px rgba(0,0,0,0.12);
+}
+body{font-family:'Plus Jakarta Sans',sans-serif;background:var(--light);color:var(--navy);line-height:1.6;overflow-x:hidden;}
+
+/* Animated mesh background */
+body::before{content:'';position:fixed;inset:0;z-index:0;
+  background:radial-gradient(ellipse 60% 50% at 10% 20%,rgba(42,157,143,0.07),transparent),
+             radial-gradient(ellipse 50% 60% at 90% 80%,rgba(244,162,97,0.06),transparent),
+             radial-gradient(ellipse 40% 40% at 60% 40%,rgba(42,157,143,0.04),transparent);
+  pointer-events:none;}
+
+/* Floating particles */
+.particles{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden;}
+.p{position:absolute;border-radius:50%;animation:rise linear infinite;}
+@keyframes rise{0%{transform:translateY(110vh) scale(0);opacity:0;}15%{opacity:1;}85%{opacity:0.6;}100%{transform:translateY(-80px) scale(1.2);opacity:0;}}
+
+.wrap{position:relative;z-index:1;}
+.screen{display:none;min-height:100vh;}
+.screen.active{display:flex;flex-direction:column;}
+
+/* ========== AUTH ========== */
+#auth-screen{
+  align-items:center;justify-content:center;padding:2rem;min-height:100vh;
+  background:linear-gradient(145deg,#0d1b2a 0%,#1a3040 40%,#0f2a25 100%);
+  position:relative;overflow:hidden;
+}
+#auth-screen::after{content:'';position:absolute;inset:0;
+  background:radial-gradient(ellipse at 25% 60%,rgba(42,157,143,0.18),transparent 55%),
+             radial-gradient(ellipse at 80% 25%,rgba(244,162,97,0.12),transparent 50%);
+  pointer-events:none;}
+
+/* Grid lines decoration */
+#auth-screen::before{content:'';position:absolute;inset:0;
+  background-image:linear-gradient(rgba(42,157,143,0.05) 1px,transparent 1px),
+                   linear-gradient(90deg,rgba(42,157,143,0.05) 1px,transparent 1px);
+  background-size:60px 60px;pointer-events:none;}
+
+.auth-card{
+  background:rgba(255,255,255,0.97);border-radius:28px;padding:2.5rem;
+  width:100%;max-width:460px;box-shadow:0 30px 80px rgba(0,0,0,0.35);
+  position:relative;z-index:2;animation:cardIn 0.55s cubic-bezier(0.22,1,0.36,1);
+}
+@keyframes cardIn{from{opacity:0;transform:translateY(40px) scale(0.96);}to{opacity:1;transform:none;}}
+
+.auth-brand{text-align:center;margin-bottom:1.8rem;}
+.auth-brand .leaf{font-size:3.2rem;display:block;margin-bottom:0.4rem;animation:pulse 3s ease-in-out infinite;}
+@keyframes pulse{0%,100%{transform:scale(1);}50%{transform:scale(1.08);}  }
+.auth-brand h1{font-family:'Fraunces',serif;font-size:2rem;color:var(--teal);letter-spacing:-0.5px;}
+.auth-brand p{font-size:0.85rem;color:var(--gray);margin-top:0.2rem;}
+
+/* Role pills */
+.role-strip{display:flex;gap:0.35rem;background:#f0ece6;border-radius:50px;padding:4px;margin-bottom:1.3rem;}
+.role-btn{flex:1;padding:0.5rem 0.2rem;border-radius:50px;border:none;background:transparent;font-family:inherit;font-size:0.78rem;font-weight:700;color:var(--gray);cursor:pointer;transition:all 0.25s;}
+.role-btn.active{background:var(--white);color:var(--teal);box-shadow:0 2px 10px rgba(0,0,0,0.1);}
+
+/* Form */
+.fg{margin-bottom:1rem;}
+.fg label{display:block;font-size:0.8rem;font-weight:700;color:var(--slate);margin-bottom:0.35rem;letter-spacing:0.02em;}
+.fg input,.fg select{width:100%;padding:0.72rem 1rem;border:1.5px solid var(--border);border-radius:var(--rs);font-family:inherit;font-size:0.9rem;background:var(--white);color:var(--navy);transition:all 0.2s;outline:none;}
+.fg input:focus,.fg select:focus{border-color:var(--teal);box-shadow:0 0 0 3px rgba(42,157,143,0.12);}
+.fg input::placeholder{color:#bcc4cf;}
+
+.btn-main{width:100%;padding:0.9rem;background:var(--teal);color:#fff;border:none;border-radius:50px;font-family:inherit;font-size:1rem;font-weight:800;cursor:pointer;transition:all 0.22s;margin-top:0.5rem;letter-spacing:0.01em;box-shadow:0 5px 18px rgba(42,157,143,0.38);}
+.btn-main:hover{background:var(--teal-d);transform:translateY(-1px);box-shadow:0 8px 24px rgba(42,157,143,0.45);}
+.btn-main:active{transform:scale(0.98);}
+
+.btn-ghost{width:100%;padding:0.72rem;background:transparent;border:1.5px dashed var(--border);border-radius:50px;font-family:inherit;font-size:0.88rem;font-weight:600;color:var(--gray);cursor:pointer;transition:all 0.2s;margin-top:0.6rem;}
+.btn-ghost:hover{border-color:var(--teal);color:var(--teal);background:var(--teal-ll);}
+
+.auth-footer{text-align:center;margin-top:1.1rem;font-size:0.83rem;color:var(--gray);}
+.auth-footer a{color:var(--teal);font-weight:700;cursor:pointer;text-decoration:none;}
+.auth-footer a:hover{text-decoration:underline;}
+
+.divider{display:flex;align-items:center;gap:0.7rem;margin:0.9rem 0;}
+.divider::before,.divider::after{content:'';flex:1;height:1px;background:var(--border);}
+.divider span{font-size:0.78rem;color:var(--gray);}
+
+.alert{padding:0.65rem 1rem;border-radius:var(--rs);font-size:0.83rem;margin-bottom:0.8rem;display:none;font-weight:600;}
+.alert.err{background:#fff0f0;color:#c0392b;border:1.5px solid #fbb;}
+.alert.ok{background:#f0fff4;color:#16a34a;border:1.5px solid #bbf7d0;}
+
+/* ========== NAV ========== */
+nav{background:rgba(255,255,255,0.96);backdrop-filter:blur(14px);border-bottom:1px solid var(--border);padding:0.85rem 2rem;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:100;}
+.nav-logo{font-family:'Fraunces',serif;font-size:1.5rem;color:var(--teal);letter-spacing:-0.5px;}
+.nav-tabs{display:flex;gap:0.25rem;}
+.nav-tab{padding:0.45rem 1rem;border-radius:50px;border:none;background:transparent;font-family:inherit;font-size:0.83rem;font-weight:700;color:var(--gray);cursor:pointer;transition:all 0.2s;}
+.nav-tab:hover,.nav-tab.on{background:var(--teal-l);color:var(--teal);}
+.nav-user{display:flex;align-items:center;gap:0.7rem;}
+.avatar{width:34px;height:34px;border-radius:50%;background:var(--teal);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:0.85rem;}
+.uname{font-size:0.85rem;font-weight:700;color:var(--slate);}
+.btn-out{padding:0.38rem 0.9rem;border-radius:50px;background:transparent;border:1.5px solid var(--border);font-family:inherit;font-size:0.8rem;color:var(--gray);cursor:pointer;transition:all 0.2s;}
+.btn-out:hover{border-color:var(--red);color:var(--red);}
+
+/* Guest ribbon */
+.ribbon{background:linear-gradient(90deg,var(--peach-d),var(--peach));color:#fff;padding:0.65rem 2rem;text-align:center;font-size:0.88rem;font-weight:700;display:none;}
+.ribbon.on{display:block;}
+.ribbon a{color:#fff;text-decoration:underline;cursor:pointer;}
+
+/* ========== MAIN ========== */
+main{padding:2rem;max-width:1300px;margin:0 auto;}
+
+/* HERO */
+.hero{background:linear-gradient(135deg,#1e7a6e,var(--teal),#2ab5a4);border-radius:24px;padding:2.5rem;color:#fff;margin-bottom:2rem;position:relative;overflow:hidden;}
+.hero::before,.hero::after{content:'';position:absolute;border-radius:50%;background:rgba(255,255,255,0.06);}
+.hero::before{width:380px;height:380px;top:-40%;right:-5%;}
+.hero::after{width:250px;height:250px;bottom:-50%;left:5%;}
+.hero-inner{position:relative;z-index:1;}
+.hero h2{font-family:'Fraunces',serif;font-size:2.1rem;font-weight:600;margin-bottom:0.4rem;line-height:1.2;}
+.hero h2 em{font-style:italic;color:#a8f0e8;}
+.hero p{font-size:0.95rem;opacity:0.88;max-width:480px;margin-bottom:1.4rem;}
+.xp-label{font-size:0.82rem;opacity:0.78;margin-bottom:0.3rem;}
+.xp-track{background:rgba(255,255,255,0.22);border-radius:50px;height:10px;max-width:320px;overflow:hidden;}
+.xp-fill{background:var(--gold);height:100%;border-radius:50px;transition:width 1.2s cubic-bezier(0.22,1,0.36,1);}
+.xp-sub{font-size:0.78rem;opacity:0.68;margin-top:0.3rem;}
+.hero-stats{display:flex;gap:2.5rem;flex-wrap:wrap;margin-top:1.6rem;}
+.hstat strong{display:block;font-size:1.7rem;font-weight:800;line-height:1;}
+.hstat span{font-size:0.78rem;opacity:0.78;margin-top:0.2rem;display:block;}
+
+/* Motivational banner */
+.motive{background:linear-gradient(135deg,var(--peach-d),var(--peach));color:#fff;border-radius:18px;padding:1.1rem 1.5rem;display:flex;align-items:center;gap:1rem;margin-bottom:2rem;}
+.motive .ico{font-size:2.2rem;flex-shrink:0;}
+.motive h3{font-size:1rem;font-weight:800;margin-bottom:0.15rem;}
+.motive p{font-size:0.83rem;opacity:0.92;}
+
+/* Section header */
+.sh{font-family:'Fraunces',serif;font-size:1.35rem;font-weight:600;color:var(--navy);margin-bottom:1.2rem;display:flex;align-items:center;gap:0.5rem;}
+
+/* Grid */
+.g2{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:1.2rem;}
+.g3{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:1.2rem;}
+.g4{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:1.2rem;}
+
+/* Card */
+.card{background:var(--white);border-radius:var(--r);padding:1.4rem;box-shadow:var(--shadow);border:1px solid rgba(0,0,0,0.04);transition:all 0.25s;}
+.card:hover{transform:translateY(-3px);box-shadow:var(--shadow-lg);}
+
+/* Progress */
+.pbar{background:#edf0f5;border-radius:50px;height:7px;margin:0.6rem 0;overflow:hidden;}
+.pfill{height:100%;border-radius:50px;transition:width 1s ease;}
+.pfill.teal{background:var(--teal);}
+.pfill.gold{background:var(--gold);}
+.pfill.green{background:var(--green);}
+
+/* Pill */
+.pill{display:inline-block;padding:0.22rem 0.65rem;border-radius:50px;font-size:0.73rem;font-weight:700;}
+.p-teal{background:var(--teal-l);color:var(--teal-d);}
+.p-peach{background:var(--peach-l);color:#a05000;}
+.p-gold{background:#fef9e7;color:#92600d;}
+.p-green{background:#f0fff4;color:#15803d;}
+.p-gray{background:#f0ece6;color:var(--gray);}
+
+/* Buttons */
+.b{display:inline-block;padding:0.45rem 1.1rem;border-radius:50px;font-size:0.82rem;font-weight:700;cursor:pointer;border:none;font-family:inherit;transition:all 0.2s;}
+.b-teal{background:var(--teal);color:#fff;box-shadow:0 2px 10px rgba(42,157,143,0.25);}
+.b-teal:hover{background:var(--teal-d);}
+.b-out{background:transparent;border:1.5px solid var(--teal);color:var(--teal);}
+.b-out:hover{background:var(--teal-l);}
+.b-peach{background:var(--peach);color:#fff;box-shadow:0 2px 10px rgba(244,162,97,0.3);}
+.b-peach:hover{background:var(--peach-d);}
+
+/* Notifications */
+.notif{display:flex;gap:0.8rem;padding:0.8rem;border-radius:var(--rs);background:#fafaf8;border-left:3px solid var(--teal);margin-bottom:0.55rem;animation:slideIn 0.3s ease;}
+@keyframes slideIn{from{opacity:0;transform:translateX(-8px);}to{opacity:1;transform:none;}}
+.notif .ni{font-size:1.2rem;}
+.notif h5{font-size:0.85rem;font-weight:700;margin-bottom:0.05rem;}
+.notif span{font-size:0.75rem;color:var(--gray);}
+
+/* Skill bars */
+.skbar{margin-bottom:0.9rem;}
+.skbar-top{display:flex;justify-content:space-between;font-size:0.83rem;margin-bottom:0.2rem;}
+.skbar-top strong{font-weight:700;}
+.skbar-top em{font-style:normal;color:var(--teal);font-weight:700;}
+
+/* Mentor cards */
+.mcard img{width:50px;height:50px;border-radius:50%;object-fit:cover;border:3px solid var(--teal-l);}
+.stars{color:var(--gold);font-size:0.78rem;}
+
+/* Leaderboard */
+.lbr{display:flex;align-items:center;gap:0.75rem;padding:0.6rem 0;border-bottom:1px solid var(--border);}
+.lbr:last-child{border:none;}
+.lbnum{width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:0.82rem;font-weight:900;}
+.r1{background:#fef08a;color:#854d0e;}.r2{background:#e2e8f0;color:#475569;}.r3{background:#fde8d8;color:#92400e;}.rx{background:var(--teal-l);color:var(--teal);}
+.lbn{flex:1;font-size:0.87rem;font-weight:700;}
+.lbx{font-size:0.84rem;color:var(--teal);font-weight:700;}
+
+/* Roadmap */
+.rstep{display:flex;align-items:center;gap:1rem;padding:0.85rem;border-radius:var(--rs);margin-bottom:0.65rem;background:#fafaf8;border:1px solid var(--border);transition:all 0.2s;cursor:default;}
+.rstep:hover{background:var(--teal-l);border-color:var(--teal);}
+.rnum{width:36px;height:36px;border-radius:50%;background:var(--teal);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:0.88rem;flex-shrink:0;}
+.rinfo h4{font-size:0.9rem;font-weight:700;margin-bottom:0.05rem;}
+.rinfo p{font-size:0.78rem;color:var(--gray);}
+
+/* Tasks */
+.task{display:flex;align-items:center;gap:0.85rem;padding:0.65rem 0;border-bottom:1px solid var(--border);cursor:pointer;}
+.task:last-child{border:none;}
+.tcheck{width:22px;height:22px;border-radius:50%;border:2px solid var(--border);display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:all 0.2s;}
+.tcheck.done{border-color:var(--green);background:var(--green);}
+.ttext{font-size:0.88rem;}
+.ttext.done{text-decoration:line-through;color:var(--gray);}
+
+/* Products */
+.pcard{text-align:center;}
+.pcard .emo{font-size:2.6rem;margin-bottom:0.6rem;display:block;}
+.pcard h4{font-size:0.88rem;font-weight:700;margin-bottom:0.3rem;}
+.pcard .pr{font-size:1.3rem;font-weight:800;color:var(--teal);margin-bottom:0.8rem;}
+
+/* Modal */
+.overlay{position:fixed;inset:0;background:rgba(10,20,30,0.55);z-index:200;display:none;align-items:center;justify-content:center;padding:1rem;backdrop-filter:blur(5px);}
+.overlay.on{display:flex;}
+.modal{background:#fff;border-radius:24px;padding:2rem;max-width:480px;width:100%;box-shadow:0 30px 80px rgba(0,0,0,0.3);animation:pop 0.3s cubic-bezier(0.22,1,0.36,1);}
+@keyframes pop{from{opacity:0;transform:scale(0.88);}to{opacity:1;transform:none;}}
+.modal h3{font-family:'Fraunces',serif;font-size:1.3rem;margin-bottom:1rem;}
+.mc{float:right;background:none;border:none;font-size:1.3rem;cursor:pointer;color:var(--gray);line-height:1;}
+.qopt{padding:0.82rem 1rem;border:1.5px solid var(--border);border-radius:var(--rs);margin-bottom:0.6rem;cursor:pointer;transition:all 0.2s;font-size:0.9rem;font-weight:600;}
+.qopt:hover{border-color:var(--teal);background:var(--teal-l);}
+.qopt.correct{background:#f0fff4;border-color:var(--green);color:#15803d;}
+.qopt.wrong{background:#fff0f0;border-color:var(--red);color:#c0392b;}
+
+/* Toast */
+.toast{position:fixed;bottom:2rem;right:2rem;z-index:300;background:var(--navy);color:#fff;padding:0.8rem 1.5rem;border-radius:50px;font-size:0.88rem;font-weight:600;transform:translateY(80px);opacity:0;transition:all 0.4s cubic-bezier(0.22,1,0.36,1);box-shadow:0 8px 28px rgba(0,0,0,0.25);}
+.toast.on{transform:none;opacity:1;}
+
+/* FAB */
+.fab{position:fixed;bottom:2rem;left:2rem;z-index:150;width:54px;height:54px;border-radius:50%;background:var(--teal);color:#fff;font-size:1.4rem;border:none;cursor:pointer;box-shadow:0 4px 18px rgba(42,157,143,0.42);display:flex;align-items:center;justify-content:center;transition:all 0.2s;}
+.fab:hover{transform:scale(1.12);background:var(--teal-d);}
+
+/* Rating */
+#ratingStars span{font-size:2rem;cursor:pointer;transition:transform 0.1s;}
+#ratingStars span:hover{transform:scale(1.2);}
+
+.sep{margin:2rem 0;border:none;height:1px;background:var(--border);}
+
+@media(max-width:700px){
+  nav{padding:0.8rem 1rem;}.nav-tabs{display:none;}
+  main{padding:1rem;}.hero h2{font-size:1.5rem;}
+  .hero-stats{gap:1rem;}
+}
+</style>
+</head>
+<body>
+
+<!-- Particles -->
+<div class="particles" id="particles"></div>
+
+<!-- Toast -->
+<div class="toast" id="toast"></div>
+
+<!-- QUIZ MODAL -->
+<div class="overlay" id="qModal">
+  <div class="modal">
+    <button class="mc" onclick="closeM('qModal')">✕</button>
+    <h3 id="qTitle">Quick Quiz 🧠</h3>
+    <p id="qText" style="color:var(--gray);font-size:0.93rem;margin-bottom:1rem;"></p>
+    <div id="qOpts"></div>
+    <div id="qRes" style="display:none;padding:1rem;border-radius:var(--rs);margin-top:0.8rem;font-weight:700;font-size:0.9rem;"></div>
+  </div>
+</div>
+
+<!-- BOOK MODAL -->
+<div class="overlay" id="bModal">
+  <div class="modal">
+    <button class="mc" onclick="closeM('bModal')">✕</button>
+    <h3>Book a Session with <span id="bName" style="color:var(--teal);"></span></h3>
+    <div class="fg" style="margin-top:1rem;">
+      <label>Choose a Day</label>
+      <select style="width:100%;padding:0.65rem;border-radius:var(--rs);border:1.5px solid var(--border);font-family:inherit;">
+        <option>Sunday – May 4</option><option>Monday – May 5</option><option>Wednesday – May 7</option>
+      </select>
+    </div>
+    <div class="fg">
+      <label>Choose a Time</label>
+      <select style="width:100%;padding:0.65rem;border-radius:var(--rs);border:1.5px solid var(--border);font-family:inherit;">
+        <option>9:00 AM</option><option>11:00 AM</option><option>2:00 PM</option><option>4:00 PM</option>
+      </select>
+    </div>
+    <button class="b b-teal" style="width:100%;padding:0.75rem;" onclick="confirmBook()">✔ Confirm Booking</button>
+  </div>
+</div>
+
+<!-- ============ AUTH SCREEN ============ -->
+<div class="screen active" id="auth-screen">
+  <div class="auth-card">
+    <div class="auth-brand">
+      <span class="leaf">🌱</span>
+      <h1>EduGuide</h1>
+      <p>Purposeful learning, one step at a time</p>
+    </div>
+
+    <div class="role-strip">
+      <button class="role-btn active" onclick="setRole('student',this)">🎓 Student</button>
+      <button class="role-btn" onclick="setRole('parent',this)">👪 Parent</button>
+      <button class="role-btn" onclick="setRole('mentor',this)">🤝 Mentor</button>
+    </div>
+
+    <!-- LOGIN -->
+    <div id="loginF">
+      <div class="alert err" id="lErr"></div>
+      <div class="fg"><label>Email Address</label><input type="email" id="lEmail" placeholder="you@example.com"></div>
+      <div class="fg"><label>Password</label><input type="password" id="lPass" placeholder="••••••••"></div>
+      <button class="btn-main" onclick="doLogin()">Sign In →</button>
+      <div class="divider"><span>or</span></div>
+      <button class="btn-ghost" onclick="doGuest()">👁 Continue as Guest (view only)</button>
+      <div class="auth-footer">No account? <a onclick="toggleF(true)">Create one free</a></div>
+    </div>
+
+    <!-- SIGN UP -->
+    <div id="signupF" style="display:none;">
+      <div class="alert err" id="sErr"></div>
+      <div class="alert ok" id="sOk"></div>
+      <div class="fg"><label>Full Name</label><input type="text" id="sName" placeholder="Your full name"></div>
+      <div class="fg"><label>Email Address</label><input type="email" id="sEmail" placeholder="you@example.com"></div>
+      <div class="fg" id="gradeG"><label>Grade Level</label>
+        <select><option>Middle School</option><option>High School</option><option>University</option></select>
+      </div>
+      <div class="fg" id="childG" style="display:none;"><label>Child's Name</label><input type="text" placeholder="Your child's name"></div>
+      <div class="fg" id="specG" style="display:none;"><label>Your Specialty</label>
+        <select><option>AI / Data Science</option><option>Marketing</option><option>Engineering</option><option>HR</option></select>
+      </div>
+      <div class="fg"><label>Password</label><input type="password" id="sPass" placeholder="At least 6 characters"></div>
+      <button class="btn-main" onclick="doSignup()">Create Account 🚀</button>
+      <div class="auth-footer">Already have an account? <a onclick="toggleF(false)">Sign in</a></div>
+    </div>
+  </div>
+</div>
+
+<!-- ============ APP SCREEN ============ -->
+<div class="screen" id="app-screen">
+
+  <div class="ribbon" id="ribbon">
+    🎭 You're browsing as a Guest — some features are locked. <a onclick="showAuth()">Sign up free</a> for full access!
+  </div>
+
+  <nav>
+    <div class="nav-logo">🌱 EduGuide</div>
+    <div class="nav-tabs">
+      <button class="nav-tab on" onclick="goTab('dashboard',this)">Dashboard</button>
+      <button class="nav-tab" onclick="goTab('learning',this)">Learning</button>
+      <button class="nav-tab" onclick="goTab('mentors',this)">Mentors</button>
+      <button class="nav-tab" onclick="goTab('career',this)">Career</button>
+      <button class="nav-tab" onclick="goTab('challenges',this)">Challenges</button>
+    </div>
+    <div class="nav-user">
+      <div class="avatar" id="uAvatar">?</div>
+      <span class="uname" id="uName">Guest</span>
+      <button class="btn-out" onclick="doLogout()">Log out</button>
+    </div>
+  </nav>
+
+  <main>
+
+    <!-- ===== DASHBOARD ===== -->
+    <div class="tab-panel on" id="tab-dashboard">
+
+      <div class="hero">
+        <div class="hero-inner">
+          <h2>Welcome back, <em id="hName">Friend</em>! 🌟</h2>
+          <p>Keep the momentum going — every lesson brings you closer to your goal.</p>
+          <div class="xp-label">XP Progress: 1,240 / 2,000</div>
+          <div class="xp-track"><div class="xp-fill" style="width:62%"></div></div>
+          <div class="xp-sub">760 XP until next level ⚡</div>
+          <div class="hero-stats">
+            <div class="hstat"><strong class="cnt" data-t="68">0</strong><span>% Overall<br>Progress</span></div>
+            <div class="hstat"><strong class="cnt" data-t="12">0</strong><span>Lessons<br>Completed</span></div>
+            <div class="hstat"><strong class="cnt" data-t="3">0</strong><span>Upcoming<br>Sessions</span></div>
+            <div class="hstat"><strong class="cnt" data-t="1240">0</strong><span>XP<br>Points</span></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="motive">
+        <div class="ico">🔥</div>
+        <div>
+          <h3>7-day streak — don't break it!</h3>
+          <p>You're in the top 20% of learners this week. Keep shining! ✨</p>
+        </div>
+      </div>
+
+      <div class="g2" style="margin-bottom:2rem;">
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem;">
+            <div class="sh" style="margin:0;font-size:1rem;">📊 Skill Progress</div>
+            <span class="pill p-teal">This Month</span>
+          </div>
+          <div class="skbar">
+            <div class="skbar-top"><strong>Communication</strong><em>72%</em></div>
+            <div class="pbar"><div class="pfill teal" style="width:72%"></div></div>
+          </div>
+          <div class="skbar">
+            <div class="skbar-top"><strong>Critical Thinking</strong><em>55%</em></div>
+            <div class="pbar"><div class="pfill gold" style="width:55%"></div></div>
+          </div>
+          <div class="skbar">
+            <div class="skbar-top"><strong>Time Management</strong><em>40%</em></div>
+            <div class="pbar"><div class="pfill green" style="width:40%"></div></div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="sh" style="font-size:1rem;margin-bottom:1rem;">🔔 Notifications</div>
+          <div class="notif"><div class="ni">✨</div><div><h5>New Course: Time Management</h5><span>2 hours ago</span></div></div>
+          <div class="notif"><div class="ni">📅</div><div><h5>Mentor session with Dr. Sarah – tomorrow 11 AM</h5><span>4 hours ago</span></div></div>
+          <div class="notif"><div class="ni">🏆</div><div><h5>You earned the "Active Reader" badge!</h5><span>Yesterday</span></div></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="sh" style="font-size:1rem;margin-bottom:1rem;">⚡ Today's Tasks <span style="font-size:0.78rem;font-weight:400;color:var(--gray);">(5–10 min)</span></div>
+        <div id="taskList"></div>
+      </div>
+
+    </div>
+
+    <!-- ===== LEARNING ===== -->
+    <div class="tab-panel" id="tab-learning">
+      <div class="sh">🧠 Micro-Learning Hub</div>
+      <div class="g3">
+        <div class="card">
+          <span class="pill p-teal" style="margin-bottom:0.7rem;">Video · 2 min</span>
+          <h4 style="margin:0.5rem 0 0.4rem;">Creative Problem Solving</h4>
+          <div class="pbar"><div class="pfill teal" id="vp1" style="width:0%"></div></div>
+          <p style="font-size:0.8rem;color:var(--gray);margin-bottom:0.8rem;">Think outside the box in just 2 minutes</p>
+          <button class="b b-teal" onclick="startLesson('vp1')">▶ Start Lesson</button>
+        </div>
+        <div class="card">
+          <span class="pill p-peach" style="margin-bottom:0.7rem;">Interactive Quiz</span>
+          <h4 style="margin:0.5rem 0 0.4rem;">Effective Communication</h4>
+          <div style="font-size:0.82rem;color:var(--gray);">Step 1: Active Listening → Step 2: Clear Expression</div>
+          <div class="pbar"><div class="pfill gold" style="width:40%"></div></div>
+          <button class="b b-out" style="margin-top:0.8rem;" onclick="startQuiz()">📝 Take Quiz</button>
+        </div>
+        <div class="card">
+          <span class="pill p-gold" style="margin-bottom:0.7rem;">Skill Map</span>
+          <h4 style="margin:0.5rem 0 0.4rem;">Time Management</h4>
+          <div class="pbar"><div class="pfill teal" style="width:20%"></div></div>
+          <p style="font-size:0.8rem;color:var(--gray);margin:0.4rem 0 0.8rem;">Communication: 40% | Time Mgmt: 20%</p>
+          <button class="b b-out" onclick="toast('📊 Loading skill details...')">View Details</button>
+        </div>
+        <div class="card">
+          <span class="pill p-green" style="margin-bottom:0.7rem;">✔ Completed</span>
+          <h4 style="margin:0.5rem 0 0.4rem;">Critical Thinking Basics</h4>
+          <div class="pbar"><div class="pfill green" style="width:100%"></div></div>
+          <p style="font-size:0.8rem;color:var(--gray);margin-bottom:0.8rem;">You nailed this one!</p>
+          <button class="b b-out" onclick="toast('🔄 Reviewing lesson...')">Review</button>
+        </div>
+        <div class="card">
+          <span class="pill p-teal" style="margin-bottom:0.7rem;">New 🆕</span>
+          <h4 style="margin:0.5rem 0 0.4rem;">Intro to AI</h4>
+          <div class="pbar"><div class="pfill teal" id="vp2" style="width:0%"></div></div>
+          <p style="font-size:0.8rem;color:var(--gray);margin-bottom:0.8rem;">5 micro-lessons · 30 min total</p>
+          <button class="b b-teal" onclick="startLesson('vp2')">▶ Start</button>
+        </div>
+        <div class="card">
+          <span class="pill p-peach" style="margin-bottom:0.7rem;">Featured ⭐</span>
+          <h4 style="margin:0.5rem 0 0.4rem;">Public Speaking Mastery</h4>
+          <div class="pbar"><div class="pfill gold" style="width:60%"></div></div>
+          <p style="font-size:0.8rem;color:var(--gray);margin-bottom:0.8rem;">60% done — keep going!</p>
+          <button class="b b-out" onclick="toast('📖 Resuming lesson...')">Continue</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== MENTORS ===== -->
+    <div class="tab-panel" id="tab-mentors">
+      <div class="sh">🤝 Mentorship System</div>
+      <div class="g3" style="margin-bottom:2rem;">
+        <div class="card mcard">
+          <div style="display:flex;gap:1rem;margin-bottom:1rem;">
+            <img src="https://randomuser.me/api/portraits/women/68.jpg" alt="Dr. Sarah">
+            <div><h4 style="margin-bottom:0.2rem;">Dr. Sarah Ahmed</h4><div class="stars">★★★★★ <span style="color:var(--gray);font-size:0.76rem;">4.9 · 120 sessions</span></div><span class="pill p-teal" style="margin-top:0.3rem;display:inline-block;">AI Specialist</span></div>
+          </div>
+          <p style="font-size:0.83rem;color:var(--gray);margin-bottom:1rem;">Expert in machine learning and NLP</p>
+          <button class="b b-peach" style="width:100%;" onclick="openBook('Dr. Sarah Ahmed')">📅 Book a Session</button>
+        </div>
+        <div class="card mcard">
+          <div style="display:flex;gap:1rem;margin-bottom:1rem;">
+            <img src="https://randomuser.me/api/portraits/men/32.jpg" alt="James Lee">
+            <div><h4 style="margin-bottom:0.2rem;">James Lee</h4><div class="stars">★★★★★ <span style="color:var(--gray);font-size:0.76rem;">4.8 · 95 sessions</span></div><span class="pill p-peach" style="margin-top:0.3rem;display:inline-block;">Marketing Expert</span></div>
+          </div>
+          <p style="font-size:0.83rem;color:var(--gray);margin-bottom:1rem;">Brand building & data-driven marketing</p>
+          <button class="b b-peach" style="width:100%;" onclick="openBook('James Lee')">📅 Book a Session</button>
+        </div>
+        <div class="card mcard">
+          <div style="display:flex;gap:1rem;margin-bottom:1rem;">
+            <img src="https://randomuser.me/api/portraits/women/44.jpg" alt="Linda Gray">
+            <div><h4 style="margin-bottom:0.2rem;">Linda Gray</h4><div class="stars">★★★★½ <span style="color:var(--gray);font-size:0.76rem;">4.7 · 80 sessions</span></div><span class="pill p-gold" style="margin-top:0.3rem;display:inline-block;">HR & Leadership</span></div>
+          </div>
+          <p style="font-size:0.83rem;color:var(--gray);margin-bottom:1rem;">Leadership skills & organizational development</p>
+          <button class="b b-peach" style="width:100%;" onclick="openBook('Linda Gray')">📅 Book a Session</button>
+        </div>
+      </div>
+      <div class="card">
+        <div class="sh" style="font-size:1rem;margin-bottom:0.8rem;">⭐ Rate Your Last Session</div>
+        <p style="font-size:0.88rem;color:var(--gray);margin-bottom:0.8rem;">How was your session with Dr. Sarah?</p>
+        <div id="ratingStars" style="display:flex;gap:0.4rem;margin-bottom:1rem;">
+          <span onclick="rate(1)">☆</span><span onclick="rate(2)">☆</span><span onclick="rate(3)">☆</span><span onclick="rate(4)">☆</span><span onclick="rate(5)">☆</span>
+        </div>
+        <button class="b b-out" onclick="toast('✅ Rating submitted — thank you!')">Submit Rating</button>
+      </div>
+    </div>
+
+    <!-- ===== CAREER ===== -->
+    <div class="tab-panel" id="tab-career">
+      <div class="sh">🗺️ Career Roadmap</div>
+      <div class="card" style="margin-bottom:2rem;">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:1rem;margin-bottom:1rem;">
+          <span style="font-weight:700;">Select your field:</span>
+          <select id="cField" style="padding:0.5rem 1rem;border-radius:50px;border:1.5px solid var(--border);font-family:inherit;" onchange="updateCareer()">
+            <option value="ai">AI / Data Science</option>
+            <option value="mkt">Digital Marketing</option>
+            <option value="hr">Human Resources</option>
+            <option value="eng">Engineering</option>
+          </select>
+        </div>
+        <div id="cMap"></div>
+      </div>
+
+      <div class="sh">🎓 Scholarships & Opportunities</div>
+      <div class="g2">
+        <div class="card" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:0.8rem;">
+          <div><span class="pill p-teal">Full Scholarship</span><h4 style="margin:0.4rem 0 0.15rem;">Tech for Future 2025</h4><span style="font-size:0.78rem;color:var(--gray);">⏰ Deadline: May 30, 2025</span></div>
+          <button class="b b-teal" onclick="toast('📝 Opening application form...')">Apply Now</button>
+        </div>
+        <div class="card" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:0.8rem;">
+          <div><span class="pill p-gold">Paid Internship</span><h4 style="margin:0.4rem 0 0.15rem;">AI Research Assistant – Remote</h4><span style="font-size:0.78rem;color:var(--gray);">⏰ Deadline: June 15, 2025</span></div>
+          <button class="b b-out" onclick="toast('📝 Opening application form...')">Apply Now</button>
+        </div>
+        <div class="card" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:0.8rem;">
+          <div><span class="pill p-peach">Competition</span><h4 style="margin:0.4rem 0 0.15rem;">EdTech Innovation Hackathon</h4><span style="font-size:0.78rem;color:var(--gray);">⏰ Deadline: June 20, 2025</span></div>
+          <button class="b b-peach" onclick="toast('🏁 Registering your team...')">Register Team</button>
+        </div>
+        <div class="card" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:0.8rem;">
+          <div><span class="pill p-green">Initiative</span><h4 style="margin:0.4rem 0 0.15rem;">Youth Leadership Program</h4><span style="font-size:0.78rem;color:var(--gray);">⏰ Deadline: July 1, 2025</span></div>
+          <button class="b b-out" onclick="toast('📝 Opening application form...')">Apply Now</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== CHALLENGES ===== -->
+    <div class="tab-panel" id="tab-challenges">
+      <div class="sh">🏆 Challenges & Gamification</div>
+      <div class="g3" style="margin-bottom:2rem;">
+        <div class="card">
+          <div style="font-size:2.2rem;margin-bottom:0.5rem;">⚔️</div>
+          <span class="pill p-peach" style="margin-bottom:0.5rem;">Weekly</span>
+          <h4 style="margin:0.5rem 0 0.4rem;">Complete 3 Micro-Lessons</h4>
+          <p style="font-size:0.83rem;color:var(--gray);margin-bottom:0.6rem;">Reward: +150 XP & Gold Medal</p>
+          <div class="pbar"><div class="pfill gold" style="width:33%"></div></div>
+          <p style="font-size:0.78rem;color:var(--gray);margin:0.3rem 0 0.8rem;">1/3 completed</p>
+          <button class="b b-teal" onclick="joinChallenge()">Join Challenge</button>
+        </div>
+        <div class="card">
+          <div style="font-size:2.2rem;margin-bottom:0.5rem;">🎯</div>
+          <span class="pill p-teal" style="margin-bottom:0.5rem;">Monthly</span>
+          <h4 style="margin:0.5rem 0 0.4rem;">Reach the #1 Spot</h4>
+          <p style="font-size:0.83rem;color:var(--gray);margin-bottom:0.6rem;">Reward: +500 XP & "Champion" Badge</p>
+          <div class="pbar"><div class="pfill teal" style="width:62%"></div></div>
+          <p style="font-size:0.78rem;color:var(--gray);margin:0.3rem 0 0.8rem;">62% toward goal</p>
+          <button class="b b-out" onclick="toast('💪 Keep going! You\'re on track.')">Details</button>
+        </div>
+        <div class="card">
+          <div style="font-size:2.2rem;margin-bottom:0.5rem;">🧩</div>
+          <span class="pill p-gold" style="margin-bottom:0.5rem;">Special</span>
+          <h4 style="margin:0.5rem 0 0.4rem;">Answer 10 Questions Correctly</h4>
+          <p style="font-size:0.83rem;color:var(--gray);margin-bottom:0.6rem;">Reward: +200 XP & "Genius" Badge</p>
+          <div class="pbar"><div class="pfill green" style="width:70%"></div></div>
+          <p style="font-size:0.78rem;color:var(--gray);margin:0.3rem 0 0.8rem;">7/10 answered</p>
+          <button class="b b-teal" onclick="startQuiz()">Finish Now</button>
+        </div>
+      </div>
+
+      <div class="card" style="margin-bottom:2rem;">
+        <div class="sh" style="font-size:1rem;margin-bottom:1rem;">⭐ Earned Badges</div>
+        <div style="display:flex;flex-wrap:wrap;gap:1rem;">
+          <div style="text-align:center;padding:0.9rem 1.2rem;background:#fafaf8;border-radius:var(--r);border:1px solid var(--border);">
+            <div style="font-size:2rem;">🔥</div><div style="font-size:0.76rem;font-weight:700;margin-top:0.3rem;">Early Bird</div>
+          </div>
+          <div style="text-align:center;padding:0.9rem 1.2rem;background:#fafaf8;border-radius:var(--r);border:1px solid var(--border);">
+            <div style="font-size:2rem;">📚</div><div style="font-size:0.76rem;font-weight:700;margin-top:0.3rem;">Quiz Master</div>
+          </div>
+          <div style="text-align:center;padding:0.9rem 1.2rem;background:#fafaf8;border-radius:var(--r);border:1px solid var(--border);">
+            <div style="font-size:2rem;">🧠</div><div style="font-size:0.76rem;font-weight:700;margin-top:0.3rem;">Mentor Seeker</div>
+          </div>
+          <div style="text-align:center;padding:0.9rem 1.2rem;background:var(--peach-l);border-radius:var(--r);border:1px dashed var(--peach);">
+            <div style="font-size:2rem;opacity:0.35;">🏅</div><div style="font-size:0.76rem;font-weight:700;margin-top:0.3rem;color:var(--gray);">Coming soon…</div>
+          </div>
+          <div style="text-align:center;padding:0.9rem 1.2rem;background:var(--teal-ll);border-radius:var(--r);border:1px dashed var(--teal);">
+            <div style="font-size:2rem;opacity:0.35;">🌟</div><div style="font-size:0.76rem;font-weight:700;margin-top:0.3rem;color:var(--gray);">Coming soon…</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card" style="margin-bottom:2rem;">
+        <div class="sh" style="font-size:1rem;margin-bottom:1rem;">📊 Leaderboard</div>
+        <div id="lb"></div>
+      </div>
+
+      <div class="sep"></div>
+      <div class="sh">📚 Mini Products</div>
+      <div class="g4">
+        <div class="card pcard"><span class="emo">📘</span><h4>Skills & Toolkits PDF</h4><div class="pr">$4.99</div><button class="b b-teal" onclick="toast('🛒 Redirecting to checkout...')">Purchase</button></div>
+        <div class="card pcard"><span class="emo">🎥</span><h4>Recorded Leadership Sessions</h4><div class="pr">$9.99</div><button class="b b-teal" onclick="toast('🛒 Redirecting to checkout...')">Purchase</button></div>
+        <div class="card pcard"><span class="emo">🧩</span><h4>Mini Course: Public Speaking</h4><div class="pr">$14</div><button class="b b-teal" onclick="toast('🛒 Redirecting to checkout...')">Purchase</button></div>
+        <div class="card pcard"><span class="emo">🗂️</span><h4>CV Builder Toolkit</h4><div class="pr">$7</div><button class="b b-teal" onclick="toast('🛒 Redirecting to checkout...')">Purchase</button></div>
+      </div>
+
+    </div>
+
+  </main>
+
+  <button class="fab" onclick="toast('💬 Hi! How can I help you today?')">💬</button>
+</div>
+
+<script>
+// Particles
+(function(){
+  const c=document.getElementById('particles');
+  const colors=['rgba(42,157,143,0.18)','rgba(244,162,97,0.15)','rgba(42,157,143,0.1)'];
+  for(let i=0;i<30;i++){
+    const el=document.createElement('div');el.className='p';
+    const sz=Math.random()*6+3;const col=colors[Math.floor(Math.random()*colors.length)];
+    el.style.cssText=`width:${sz}px;height:${sz}px;left:${Math.random()*100}%;background:${col};animation-duration:${Math.random()*25+18}s;animation-delay:${Math.random()*25}s;`;
+    c.appendChild(el);
+  }
+})();
+
+// State
+let user={name:'',role:'student',isGuest:false};
+let role='student';
+
+// Role selector
+function setRole(r,el){
+  role=r;
+  document.querySelectorAll('.role-btn').forEach(b=>b.classList.remove('active'));
+  el.classList.add('active');
+  document.getElementById('gradeG').style.display=r==='student'?'block':'none';
+  document.getElementById('childG').style.display=r==='parent'?'block':'none';
+  document.getElementById('specG').style.display=r==='mentor'?'block':'none';
+}
+
+function toggleF(s){
+  document.getElementById('loginF').style.display=s?'none':'block';
+  document.getElementById('signupF').style.display=s?'block':'none';
+}
+
+// Demo accounts
+const ACCOUNTS=[
+  {email:'student@demo.com',pass:'123456',name:'Alex',role:'student'},
+  {email:'parent@demo.com',pass:'123456',name:'Jordan',role:'parent'},
+  {email:'mentor@demo.com',pass:'123456',name:'Dr. Sarah',role:'mentor'},
+];
+
+function showErr(id,msg){const el=document.getElementById(id);el.textContent=msg;el.style.display='block';setTimeout(()=>el.style.display='none',4000);}
+function showOk(id,msg){const el=document.getElementById(id);el.textContent=msg;el.className='alert ok';el.style.display='block';}
+
+function doLogin(){
+  const e=document.getElementById('lEmail').value.trim();
+  const p=document.getElementById('lPass').value;
+  if(!e||!p){showErr('lErr','⚠️ Please fill in all fields.');return;}
+  const acc=ACCOUNTS.find(a=>a.email===e&&a.pass===p&&a.role===role);
+  if(acc){user={...acc,isGuest:false};enterApp();}
+  else if(e.includes('@')&&p.length>=6){user={name:e.split('@')[0],role,isGuest:false};enterApp();}
+  else showErr('lErr','❌ Incorrect email or password.');
+}
+
+function doSignup(){
+  const n=document.getElementById('sName').value.trim();
+  const e=document.getElementById('sEmail').value.trim();
+  const p=document.getElementById('sPass').value;
+  if(!n||!e||!p){showErr('sErr','⚠️ Please fill in all fields.');return;}
+  if(!e.includes('@')){showErr('sErr','⚠️ Please enter a valid email.');return;}
+  if(p.length<6){showErr('sErr','⚠️ Password must be at least 6 characters.');return;}
+  user={name:n,role,isGuest:false};
+  showOk('sOk','✅ Account created! Loading your dashboard...');
+  setTimeout(enterApp,1100);
+}
+
+function doGuest(){
+  user={name:'Guest',role:'student',isGuest:true};enterApp();
+}
+
+function showAuth(){
+  document.getElementById('auth-screen').classList.add('active');
+  document.getElementById('auth-screen').style.display='';
+  document.getElementById('app-screen').classList.remove('active');
+  document.getElementById('app-screen').style.display='none';
+}
+
+function doLogout(){
+  document.getElementById('auth-screen').classList.add('active');
+  document.getElementById('auth-screen').style.display='';
+  document.getElementById('app-screen').classList.remove('active');
+  document.getElementById('app-screen').style.display='none';
+  document.getElementById('lEmail').value='';document.getElementById('lPass').value='';
+}
+
+function enterApp(){
+  document.getElementById('auth-screen').classList.remove('active');
+  document.getElementById('auth-screen').style.display='none';
+  document.getElementById('app-screen').classList.add('active');
+  document.getElementById('app-screen').style.display='flex';
+  const init=user.name[0].toUpperCase();
+  document.getElementById('uAvatar').textContent=init;
+  document.getElementById('uName').textContent=user.name;
+  document.getElementById('hName').textContent=user.name;
+  document.getElementById('ribbon').classList.toggle('on',user.isGuest);
+  buildTasks();buildLB();updateCareer();animateCounters();
+}
+
+// Nav
+function goTab(t,el){
+  document.querySelectorAll('.nav-tab').forEach(b=>b.classList.remove('on'));
+  el.classList.add('on');
+  document.querySelectorAll('.tab-panel').forEach(p=>p.classList.remove('on'));
+  document.getElementById('tab-'+t).classList.add('on');
+}
+
+// Toast
+function toast(msg){
+  const el=document.getElementById('toast');el.textContent=msg;el.classList.add('on');
+  setTimeout(()=>el.classList.remove('on'),3200);
+}
+
+// Modals
+function closeM(id){document.getElementById(id).classList.remove('on');}
+
+// Quiz
+const QS=[
+  {q:'What is the first step in active listening?',opts:['Talk quickly','Give full attention','Reply immediately','Avoid eye contact'],c:1},
+  {q:'What is the best strategy for time management?',opts:['Multitask everything','Prioritize and set clear goals','Wait until the last minute','Ignore small tasks'],c:1},
+  {q:'Which skill is most important for a job interview?',opts:['Memorizing answers','Clear communication','Speaking very fast','Avoiding questions'],c:1},
+];
+let qAnswered=false;
+function startQuiz(){
+  qAnswered=false;
+  const q=QS[Math.floor(Math.random()*QS.length)];
+  document.getElementById('qTitle').textContent='Quick Quiz 🧠';
+  document.getElementById('qText').textContent=q.q;
+  const el=document.getElementById('qOpts');el.innerHTML='';
+  q.opts.forEach((o,i)=>{
+    const d=document.createElement('div');d.className='qopt';d.textContent=o;
+    d.onclick=()=>answerQ(i,d,q.c);el.appendChild(d);
+  });
+  document.getElementById('qRes').style.display='none';
+  document.getElementById('qModal').classList.add('on');
+}
+function answerQ(i,el,c){
+  if(qAnswered)return;qAnswered=true;
+  document.querySelectorAll('.qopt')[c].classList.add('correct');
+  if(i!==c)el.classList.add('wrong');
+  const r=document.getElementById('qRes');r.style.display='block';
+  if(i===c){r.style.background='#f0fff4';r.style.color='#15803d';r.textContent='✅ Excellent! Correct answer! +20 XP';toast('🎉 +20 XP added to your score!');}
+  else{r.style.background='#fff0f0';r.style.color='#c0392b';r.textContent='❌ Not quite — try again next time!';}
+}
+
+// Book
+function openBook(n){
+  if(user.isGuest){toast('🔒 Sign in to book a session');return;}
+  document.getElementById('bName').textContent=n;
+  document.getElementById('bModal').classList.add('on');
+}
+function confirmBook(){closeM('bModal');toast('✅ Booked! You\'ll get a reminder 1 hour before.');}
+
+// Lessons
+function startLesson(id){
+  if(user.isGuest&&id==='vp2'){toast('🔒 Sign in to access this lesson');return;}
+  const el=document.getElementById(id);
+  if(!el)return;let w=0;
+  const iv=setInterval(()=>{w+=4;el.style.width=w+'%';if(w>=100){clearInterval(iv);toast('🎉 Lesson complete! +30 XP');}},120);
+  toast('▶ Loading lesson...');
+}
+
+// Tasks
+const TASKS=[
+  {t:'Watch: Communication Basics (2 min)',done:false},
+  {t:'Take a quick quiz',done:false},
+  {t:'Review your recent notes',done:true},
+  {t:'Book a session with your mentor',done:false},
+];
+function buildTasks(){
+  const el=document.getElementById('taskList');if(!el)return;
+  el.innerHTML=TASKS.map((t,i)=>`
+    <div class="task" onclick="toggleTask(${i})">
+      <div class="tcheck${t.done?' done':''}">${t.done?'<span style="color:#fff;font-size:0.7rem;font-weight:800;">✔</span>':''}</div>
+      <span class="ttext${t.done?' done':''}">${t.t}</span>
+    </div>
+  `).join('');
+}
+function toggleTask(i){TASKS[i].done=!TASKS[i].done;buildTasks();if(TASKS[i].done)toast('✅ Task done! +10 XP');}
+
+// Leaderboard
+const LB=[
+  {n:'Alex',xp:2450,r:1},{n:'Maria',xp:2100,r:2},{n:'Karim',xp:1890,r:3},
+  {n:'Sophie',xp:1600,r:4},{n:'You',xp:1240,r:5},
+];
+function buildLB(){
+  const el=document.getElementById('lb');if(!el)return;
+  el.innerHTML=LB.map(l=>`
+    <div class="lbr">
+      <div class="lbnum ${l.r<=3?'r'+l.r:'rx'}">${l.r===1?'🥇':l.r===2?'🥈':l.r===3?'🥉':l.r}</div>
+      <div class="lbn">${l.n}${l.n==='You'?' 👈':''}</div>
+      <div class="lbx">${l.xp.toLocaleString()} XP</div>
+    </div>
+  `).join('');
+}
+
+// Career
+const CAREERS={
+  ai:{steps:[{t:'Python Fundamentals',d:'Variables, loops, functions'},{t:'Statistics & Math',d:'Probability, linear algebra'},{t:'ML Basics',d:'Scikit-learn, classification'},{t:'Neural Networks',d:'TensorFlow, Keras'},{t:'AI Ethics',d:'Bias, responsibility'}],m:'Dr. Sarah Ahmed, Prof. Michael'},
+  mkt:{steps:[{t:'Marketing Fundamentals',d:'The 4Ps, audience analysis'},{t:'SEO & Content',d:'Keywords, blog strategy'},{t:'Social Media',d:'Strategy & analytics'},{t:'Data Analysis',d:'Google Analytics'},{t:'Brand Building',d:'Visual identity'}],m:'James Lee, Emma Watson'},
+  hr:{steps:[{t:'HR Foundations',d:'Recruitment, employee relations'},{t:'Labor Law',d:'Legislation, employee rights'},{t:'HRIS Systems',d:'SAP, Oracle HCM'},{t:'People Analytics',d:'Workforce data'},{t:'Leadership Dev.',d:'Training programs'}],m:'Linda Gray, Omar H.'},
+  eng:{steps:[{t:'CAD Drafting',d:'AutoCAD, SolidWorks'},{t:'Project Management',d:'PMP, Agile'},{t:'Materials Science',d:'Metals, polymers'},{t:'Sustainability',d:'Green engineering'},{t:'R&D',d:'Innovation & modeling'}],m:'Prof. Chen, Nadia K.'},
+};
+function updateCareer(){
+  const f=document.getElementById('cField');if(!f)return;
+  const d=CAREERS[f.value];
+  document.getElementById('cMap').innerHTML=`
+    <p style="font-size:0.83rem;color:var(--gray);margin-bottom:1rem;">Suggested mentors: <strong style="color:var(--teal);">${d.m}</strong></p>
+    ${d.steps.map((s,i)=>`
+      <div class="rstep">
+        <div class="rnum">${i+1}</div>
+        <div class="rinfo"><h4>${s.t}</h4><p>${s.d}</p></div>
+        ${i<2?`<span class="pill p-green">Done</span>`:i===2?`<span class="pill p-gold">In Progress</span>`:`<span class="pill p-gray">Upcoming</span>`}
+      </div>
+    `).join('')}
+  `;
+}
+
+// Challenge
+function joinChallenge(){
+  if(user.isGuest){toast('🔒 Sign in to join challenges');return;}
+  toast('🏁 Challenge joined! Complete 3 lessons to earn 150 XP');
+}
+
+// Rating
+function rate(n){
+  document.querySelectorAll('#ratingStars span').forEach((s,i)=>s.textContent=i<n?'★':'☆');
+  toast(`⭐ You rated ${n} stars — thank you!`);
+}
+
+// Animated counters
+function animateCounters(){
+  document.querySelectorAll('.cnt[data-t]').forEach(el=>{
+    const tgt=parseInt(el.dataset.t);let c=0;
+    const step=Math.max(1,Math.ceil(tgt/45));
+    const iv=setInterval(()=>{c=Math.min(c+step,tgt);el.textContent=c.toLocaleString();if(c>=tgt)clearInterval(iv);},35);
+  });
+}
+
+// Tab panel style fix
+document.querySelectorAll('.tab-panel').forEach(p=>p.style.display='none');
+document.querySelectorAll('.tab-panel.on').forEach(p=>p.style.display='block');
+const origGoTab=goTab;
+window.goTab=function(t,el){
+  document.querySelectorAll('.tab-panel').forEach(p=>p.style.display='none');
+  document.querySelectorAll('.nav-tab').forEach(b=>b.classList.remove('on'));
+  el.classList.add('on');
+  const tp=document.getElementById('tab-'+t);if(tp)tp.style.display='block';
+};
+</script>
+</body>
+</html>
